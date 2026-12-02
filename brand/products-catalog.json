@@ -1,0 +1,44 @@
+[
+  {
+    "id": 1001,
+    "handle": "calm-moisture-drops",
+    "title": "Calm Moisture Drops 50 ml",
+    "url": "https://example.com/products/calm-moisture-drops",
+    "price": "32.00",
+    "currency": "USD",
+    "isSet": false,
+    "audience": "Sensitive Skin",
+    "includedHandles": [],
+    "tags": ["serum", "fragrance-free"],
+    "descriptionText": "Lightweight cold-pressed squalane and oat oil blend formulated without synthetic fragrance for daily barrier comfort.",
+    "primaryImage": "products/calm-moisture-drops.png"
+  },
+  {
+    "id": 1002,
+    "handle": "everyday-barrier-balm",
+    "title": "Everyday Barrier Balm 30 g",
+    "url": "https://example.com/products/everyday-barrier-balm",
+    "price": "22.00",
+    "currency": "USD",
+    "isSet": false,
+    "audience": "Everyday Care",
+    "includedHandles": [],
+    "tags": ["balm", "vegan"],
+    "descriptionText": "Rich plant-butter stick with organic shea and jojoba to lock in moisture on dry patches.",
+    "primaryImage": "products/everyday-barrier-balm.png"
+  },
+  {
+    "id": 1003,
+    "handle": "starter-ritual-kit",
+    "title": "Starter Ritual Kit (2-Piece Set)",
+    "url": "https://example.com/products/starter-ritual-kit",
+    "price": "48.00",
+    "currency": "USD",
+    "isSet": true,
+    "audience": "Gift & Starter",
+    "includedHandles": ["calm-moisture-drops", "everyday-barrier-balm"],
+    "tags": ["set", "gift"],
+    "descriptionText": "Two fragrance-free essentials paired in a recyclable gift box: Calm Moisture Drops (50 ml) + Everyday Barrier Balm (30 g). Save compared to $54.00 individual value.",
+    "primaryImage": "products/starter-ritual-kit.png"
+  }
+]

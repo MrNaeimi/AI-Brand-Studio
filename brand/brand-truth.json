@@ -1,0 +1,90 @@
+{
+  "brandName": "Lumen Botanicals",
+  "legalEntity": "Lumen Skincare Studio LLC",
+  "origin": "Portland, OR",
+  "website": "https://example.com",
+  "language": "en",
+  "brandStory": {
+    "coreEthos": "Slow, minimalist botanical skincare crafted in small batches with recyclable glass packaging and transparent ingredient lists.",
+    "signatures": [
+      "Gentle care, for everyday calm.",
+      "Less clutter. Better rituals.",
+      "Crafted in small batches."
+    ],
+    "targetAudience": [
+      "Minimalist skincare buyers seeking fragrance-free essentials",
+      "Conscious gift shoppers looking for curated everyday sets"
+    ],
+    "tone": [
+      "Warm, calm, honest, and understated",
+      "Factual and supportive without exaggerated miracle claims"
+    ]
+  },
+  "businessFacts": {
+    "currency": "USD",
+    "shippingThreshold": 50,
+    "shippingRule": "Free shipping on orders over $50. Standard shipping applies below $50 — never promise unconditional free shipping on lower-priced single items.",
+    "certifications": [
+      "100% Vegan",
+      "Dermatologically Tested",
+      "Recyclable Amber Glass Packaging"
+    ]
+  },
+  "visualSystem": {
+    "summary": "Clean editorial minimalism combining deep midnight navy (#0D1D3A), soft periwinkle (#CED5F1), warm cream (#FCFAE9), blush accents (#FAB9DA), and crisp neutral surfaces (#FAFAFA / #FFFFFF).",
+    "colorPalette": {
+      "primaryNavy": "#0D1D3A",
+      "secondaryPeriwinkle": "#CED5F1",
+      "lightPeriwinkleAccent": "#E4E8F8",
+      "blushAccent": "#FAB9DA",
+      "badgeTint": "#FEE7F3",
+      "warmCream": "#FCFAE9",
+      "canvasNeutral": "#FAFAFA",
+      "surfaceWhite": "#FFFFFF",
+      "borderHairline": "#E4E4E7",
+      "mutedText": "#52525B"
+    },
+    "typography": {
+      "headingFont": "Epilogue (Bold 700, tight letter-spacing -0.02em)",
+      "emotionalEmphasisFont": "Instrument Serif (Italic 400 — used on key accent lines)",
+      "bodyFont": "Poppins (Regular 400 / SemiBold 600)"
+    },
+    "geometryAndLayout": {
+      "cardAndPhotoRadius": "0px (sharp editorial photo edges)",
+      "buttonAndPillRadius": "24px–26px rounded pill CTAs",
+      "badgeRadius": "9999px"
+    },
+    "photographyArtDirection": [
+      "Soft morning natural window light on stone, linen, or matte plaster",
+      "Generous negative space (editorial restraint)",
+      "Faithful preservation of bottle proportions, typography, and packaging details"
+    ]
+  },
+  "visualTokens": {
+    "background": "#FAFAFA",
+    "navy": "#0D1D3A",
+    "periwinkle": "#CED5F1",
+    "periwinkleLight": "#E4E8F8",
+    "pink": "#FAB9DA",
+    "pinkBadge": "#FEE7F3",
+    "cream": "#FCFAE9",
+    "white": "#FFFFFF",
+    "muted": "#52525B",
+    "border": "#E4E4E7",
+    "fontPrimary": "Epilogue",
+    "fontAccent": "Instrument Serif",
+    "fontBody": "Poppins"
+  },
+  "forbiddenComplianceTerms": [
+    { "term": "cures", "reason": "Unapproved medical drug claim for cosmetics", "alternative": "gently nourishes and supports skin comfort" },
+    { "term": "heals", "reason": "Unapproved medical healing claim", "alternative": "soothes dry areas" },
+    { "term": "medical", "reason": "Cosmetic vs drug boundary", "alternative": "cosmetic / gentle formulation" },
+    { "term": "anti-inflammatory", "reason": "Pharmacological drug claim", "alternative": "calming for sensitive skin" },
+    { "term": "eczema", "reason": "Disease-specific claim", "alternative": "dry, sensitive skin" },
+    { "term": "100% allergy-free", "reason": "Misleading absolute guarantee", "alternative": "formulated without added fragrance" }
+  ],
+  "blogStructureRequirements": {
+    "requireFaqHeading": "Frequently Asked Questions",
+    "requireSourcesLabel": "Sources"
+  }
+}

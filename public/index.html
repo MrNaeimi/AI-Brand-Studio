@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Brand Studio</title>
+  <style>
+    :root {
+      --bg: #F4F4F5;
+      --fg: #18223D;
+      --card: #FFFFFF;
+      --pink: #FAB9DA;
+      --pink-hover: #F3A5CA;
+      --cream: #FCFAE9;
+      --muted: #52525B;
+      --border: #E4E4E7;
+      --ok: #15803D;
+      --warn: #B45309;
+      --err: #B42318;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Poppins", "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .topbar {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; letter-spacing: 0.04em; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .pill-pink { background: var(--pink); border-color: var(--pink); color: var(--fg); }
+    .pill-ok { color: var(--ok); border-color: var(--ok); background: #F0FDF4; }
+    .pill-err { color: var(--err); border-color: var(--err); background: #FEF2F2; }
+    .pill-warn { color: var(--warn); border-color: var(--warn); background: #FFFBEB; }
+    .pill-arch { color: var(--muted); border-color: #D4D4D8; background: #F4F4F5; }
+
+    .layout {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 20px 24px;
+      display: grid;
+      grid-template-columns: 300px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+
+    .panel { background: var(--card); border: 1px solid var(--border); padding: 20px; }
+    .section-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0 0 8px; }
+    label { display: block; font-size: 12px; font-weight: 600; margin: 10px 0 4px; color: var(--muted); }
+    input[type="text"], input[type="search"], select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #D4D4D8;
+      font: inherit;
+      color: var(--fg);
+      background: var(--card);
+    }
+    input[type="text"], input[type="search"], select { border-radius: 20px; }
+    textarea { border-radius: 10px; min-height: 98px; resize: vertical; }
+
+    button {
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 24px;
+      padding: 8px 16px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--fg);
+      transition: all 0.15s ease;
+    }
+    button:hover { border-radius: 16px; }
+    .btn-primary { background: var(--pink); border-color: var(--pink); color: var(--fg); }
+    .btn-primary:hover { background: var(--pink-hover); }
+    .btn-dark { background: var(--fg); border-color: var(--fg); color: #FFFFFF; }
+    .btn-sm { padding: 5px 11px; font-size: 12px; }
+    .chip-btn { padding: 6px 13px; font-size: 12.5px; background: var(--bg); border-color: var(--border); }
+    .chip-btn.active { background: var(--fg); color: #FFFFFF; border-color: var(--fg); }
+
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+    .filter-btn.active { background: var(--fg); color: #FFFFFF; border-color: var(--fg); }
+
+    .queue-item {
+      width: 100%;
+      text-align: left;
+      border-radius: 0;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .queue-item.active { border-color: var(--fg); background: var(--cream); box-shadow: inset 3px 0 0 var(--pink); }
+
+    .prod-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; max-height: 190px; overflow-y: auto; padding: 2px 0; }
+    .prod-card {
+      border: 1px solid var(--border);
+      padding: 7px 9px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: var(--bg);
+      cursor: pointer;
+    }
+    .prod-card.selected { border-color: var(--fg); background: var(--cream); box-shadow: inset 3px 0 0 var(--pink); }
+    .prod-card img { width: 38px; height: 38px; object-fit: contain; background: #fff; border: 1px solid var(--border); flex-shrink: 0; }
+
+    .composer-card {
+      border: 1px solid var(--fg);
+      background: var(--card);
+      padding: 16px;
+      margin-top: 14px;
+    }
+    .ref-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .ref-thumb { width: 64px; height: 64px; border: 1px solid var(--border); position: relative; background: var(--bg); cursor: zoom-in; }
+    .ref-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ref-thumb .rm-btn {
+      position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; padding: 0;
+      border-radius: 999px; background: var(--fg); color: #fff; font-size: 11px; line-height: 18px;
+    }
+
+    .kw-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 3px 10px; border-radius: 999px; font-size: 12px;
+      background: var(--cream); border: 1px solid var(--border);
+    }
+    .kw-chip button { padding: 0 4px; border: none; background: transparent; font-size: 13px; }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px; }
+    .tab-btn.active { background: var(--fg); color: #FFFFFF; border-color: var(--fg); }
+
+    .media-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-top: 12px; }
+    .media-card { border: 1px solid var(--border); padding: 10px; background: var(--bg); }
+    .media-card img { width: 100%; display: block; border: 1px solid var(--border); cursor: zoom-in; transition: transform 0.15s ease; }
+    .media-card img:hover { transform: scale(1.015); }
+    .media-card video { width: 100%; display: block; border: 1px solid var(--border); }
+
+    .chat-box { border: 1px solid var(--border); background: var(--bg); padding: 12px; margin-bottom: 14px; }
+    .chat-log { max-height: 180px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+    .chat-msg { padding: 7px 11px; font-size: 12.5px; border: 1px solid var(--border); background: var(--card); }
+    .chat-msg.user { background: var(--cream); border-color: #E4D9B0; }
+
+    .lint-box { padding: 10px 12px; border: 1px solid var(--border); margin-bottom: 14px; font-size: 12px; }
+    .status-msg { font-size: 12px; color: var(--muted); margin-top: 8px; min-height: 18px; }
+    .actions-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 24px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-inner {
+      background: var(--card);
+      border: 1px solid var(--border);
+      max-width: 94vw;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      gap: 12px;
+    }
+    .lightbox-inner img {
+      max-width: 86vw;
+      max-height: 75vh;
+      object-fit: contain;
+      background: #F4F4F5;
+      border: 1px solid var(--border);
+    }
+    .lightbox-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span id="topBrandTitle">AI BRAND STUDIO</span>
+      <span class="pill pill-pink">Docker · Budget-Capped</span>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+      <button type="button" class="btn-sm" onclick="openBrandModal()">Brand DNA &amp; Catalog</button>
+      <span id="providerBadge" class="pill">Text: ...</span>
+      <span id="imgProviderBadge" class="pill">Image: ...</span>
+      <span id="budgetBadge" class="pill">Budget: $0.00 / $10.00</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside style="display:flex; flex-direction:column; gap:14px;">
+      <section class="panel" style="padding:14px;">
+        <button type="button" class="btn-primary" style="width:100%;" onclick="openNewStudio()">+ New Creation</button>
+      </section>
+
+      <section class="panel" style="padding:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <h2 style="margin:0;font-size:14px;">History &amp; Archive</h2>
+          <button type="button" class="btn-sm" onclick="archiveAllUnapproved()">Archive Open</button>
+        </div>
+
+        <input id="historySearch" type="search" placeholder="Search history..." style="margin-top:8px;" oninput="renderQueue()" />
+
+        <div class="filter-bar">
+          <button type="button" class="btn-sm filter-btn active" id="flt-all" onclick="setStatusFilter('all')">All</button>
+          <button type="button" class="btn-sm filter-btn" id="flt-needs_audit" onclick="setStatusFilter('needs_audit')">Open</button>
+          <button type="button" class="btn-sm filter-btn" id="flt-approved" onclick="setStatusFilter('approved')">Approved</button>
+          <button type="button" class="btn-sm filter-btn" id="flt-archived" onclick="setStatusFilter('archived')">Archived</button>
+        </div>
+
+        <div id="packQueue" style="max-height:540px;overflow-y:auto;">Loading...</div>
+      </section>
+    </aside>
+
+    <section class="panel" id="workspace"></section>
+  </main>
+
+  <div id="lightbox" class="lightbox" onclick="if(event.target===this)closeLightbox()">
+    <div class="lightbox-inner">
+      <div class="lightbox-bar">
+        <strong id="lbCaption" style="font-size:13px;">Image Preview</strong>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <a id="lbDownload" href="#" download style="text-decoration:none;"><button type="button" class="btn-primary btn-sm">Download PNG/JPG</button></a>
+          <button type="button" class="btn-sm btn-dark" onclick="closeLightbox()">Close (Esc)</button>
+        </div>
+      </div>
+      <img id="lbImg" src="" alt="Close-up Preview" />
+    </div>
+  </div>
+
+  <div id="brandModal" class="lightbox" onclick="if(event.target===this)closeBrandModal()">
+    <div class="lightbox-inner" style="width:min(960px, 92vw);max-height:88vh;overflow-y:auto;">
+      <div class="lightbox-bar">
+        <strong style="font-size:15px;">Brand DNA, Visual System &amp; Product Structure</strong>
+        <button type="button" class="btn-sm btn-dark" onclick="closeBrandModal()">Close (Esc)</button>
+      </div>
+      <div id="brandModalBody" style="font-size:12.5px;display:flex;flex-direction:column;gap:14px;">Loading...</div>
+    </div>
+  </div>
+
+  <script>
+    let state = {
+      view: 'studio',
+      packs: [],
+      selectedId: null,
+      statusFilter: 'all',
+      activeTab: 'visual_post',
+      info: null,
+      modeInitialized: false,
+      showProductSpecs: false,
+      showKeywordBox: false,
+      pendingChatRefs: [],
+      draft: {
+        chatInstructions: '',
+        selectedProductHandles: [],
+        referenceFiles: [],
+        formats: ['visual_post'],
+        aspectRatio: '4:5',
+        stylePreset: 'editorial_minimal',
+        slideCount: 4,
+        keywords: [],
+        enforceKeywords: false,
+        useProductPhotosAsRef: true,
+        imageMode: 'product_only',
+        imageModel: 'gemini-3.1-flash-image',
+        llmModel: 'gemini-3.5-flash-lite',
+        mode: 'offline'
+      }
+    };
+
+    function openLightbox(src, caption, downloadHref) {
+      document.getElementById('lbImg').src = src;
+      document.getElementById('lbCaption').textContent = caption || 'Preview';
+      const dl = document.getElementById('lbDownload');
+      dl.href = downloadHref || (src.includes('?') ? src + '&download=1' : src + '?download=1');
+      document.getElementById('lightbox').classList.add('open');
+    }
+
+    function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); }
+    function closeBrandModal() { document.getElementById('brandModal').classList.remove('open'); }
+
+    async function openBrandModal() {
+      document.getElementById('brandModal').classList.add('open');
+      const body = document.getElementById('brandModalBody');
+      const data = await api('/api/brand');
+      const b = data.brandTruth || {};
+      const vs = b.visualSystem || {};
+      const colors = Object.entries(vs.colorPalette || {}).map(([k, hex]) => `
+        <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border:1px solid var(--border);background:#fff;">
+          <span style="width:14px;height:14px;background:${hex};border:1px solid #d4d4d8;display:inline-block;"></span>
+          <span style="font-size:11.5px;"><strong>${escapeHtml(hex)}</strong> (${escapeHtml(k)})</span>
+        </div>
+      `).join('');
+
+      const sets = (data.productsCatalog || []).filter(p => p.isSet);
+      const singles = (data.productsCatalog || []).filter(p => !p.isSet);
+
+      body.innerHTML = `
+        <div class="lint-box" style="margin:0;background:var(--cream);">
+          <strong>Identity &amp; Ethos:</strong> ${escapeHtml(b.brandStory?.coreEthos || '')}<br/>
+          <strong>Business Rule:</strong> ${escapeHtml(b.businessFacts?.shippingRule || '')}<br/>
+          <strong>Signatures:</strong> ${(b.brandStory?.signatures || []).map(s => escapeHtml(s)).join(' · ')}
+        </div>
+        <div>
+          <strong style="display:block;margin-bottom:6px;">Visual Design System</strong>
+          <div style="margin-bottom:8px;color:var(--muted);">${escapeHtml(vs.summary || '')}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">${colors}</div>
+          <div style="margin-top:8px;color:var(--muted);">
+            <strong>Typography:</strong> ${escapeHtml(vs.typography?.headingFont || '')} + ${escapeHtml(vs.typography?.emotionalEmphasisFont || '')}<br/>
+            <strong>Geometry:</strong> ${escapeHtml(vs.geometryAndLayout?.cardAndPhotoRadius || '')} · ${escapeHtml(vs.geometryAndLayout?.buttonAndPillRadius || '')}
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="lint-box" style="margin:0;">
+            <strong>${singles.length} Individual Products</strong>
+            ${singles.map(p => `<div style="margin-top:6px;">• <strong>${escapeHtml(p.title)}</strong> (${escapeHtml(p.price)} ${escapeHtml(p.currency || '')} · ${escapeHtml(p.audience || '')})</div>`).join('')}
+          </div>
+          <div class="lint-box" style="margin:0;">
+            <strong>${sets.length} Bundles / Sets</strong>
+            ${sets.map(p => `<div style="margin-top:6px;">• <strong>${escapeHtml(p.title)}</strong> (${escapeHtml(p.price)} ${escapeHtml(p.currency || '')} · includes: ${(p.includedHandles || []).join(', ')})</div>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { closeLightbox(); closeBrandModal(); }
+    });
+
+    async function api(url, opts = {}) {
+      const res = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...opts });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Error');
+      return data;
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    async function refreshAll() {
+      const [info, list] = await Promise.all([api('/api/state'), api('/api/packs')]);
+      state.info = info;
+      state.packs = list.packs || [];
+      if (info.brandName) {
+        document.getElementById('topBrandTitle').textContent = `${info.brandName.toUpperCase()} · AI STUDIO`;
+      }
+      if (!state.modeInitialized) {
+        state.modeInitialized = true;
+        if (state.draft.selectedProductHandles.length === 0 && info.products?.length) {
+          state.draft.selectedProductHandles = [info.products[0].handle];
+        }
+        if (info.provider?.configuredProvider && info.provider.configuredProvider !== 'offline') {
+          state.draft.mode = 'auto';
+          if (info.provider.model) state.draft.llmModel = info.provider.model;
+        }
+      }
+
+      document.getElementById('providerBadge').textContent = `Text: ${info.provider.configuredProvider} (${info.provider.model})`;
+      document.getElementById('imgProviderBadge').textContent = info.provider.geminiImageEnabled
+        ? `Gemini Image: ${info.provider.geminiImageModel}`
+        : 'Image: Local ($0)';
+      document.getElementById('budgetBadge').textContent = `Budget: $${info.budget.spentUsd.toFixed(4)} / $${info.budget.maxMonthlyUsd.toFixed(2)}`;
+
+      const c = info.counts || {};
+      document.getElementById('flt-all').textContent = `All (${c.all || 0})`;
+      document.getElementById('flt-needs_audit').textContent = `Open (${c.needs_audit || 0})`;
+      document.getElementById('flt-approved').textContent = `Approved (${c.approved || 0})`;
+      document.getElementById('flt-archived').textContent = `Archived (${c.archived || 0})`;
+
+      renderQueue();
+      renderWorkspace();
+    }
+
+    function setStatusFilter(st) {
+      state.statusFilter = st;
+      ['all', 'needs_audit', 'approved', 'archived'].forEach(k => {
+        document.getElementById('flt-' + k).classList.toggle('active', k === st);
+      });
+      renderQueue();
+    }
+
+    function statusBadgeHtml(status) {
+      if (status === 'approved') return '<span class="pill pill-ok">Approved ✓</span>';
+      if (status === 'archived') return '<span class="pill pill-arch">Archived</span>';
+      return '<span class="pill pill-warn">Open</span>';
+    }
+
+    function getOutputsObj(item) { return item?.outputs || {}; }
+
+    function renderQueue() {
+      const el = document.getElementById('packQueue');
+      const q = (document.getElementById('historySearch')?.value || '').trim().toLowerCase();
+      let items = state.packs;
+      if (state.statusFilter !== 'all') items = items.filter(p => p.status === state.statusFilter);
+      if (q) {
+        items = items.filter(p =>
+          String(p.title || '').toLowerCase().includes(q) ||
+          String(p.chatInstructions || '').toLowerCase().includes(q)
+        );
+      }
+
+      if (items.length === 0) {
+        el.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:8px 0;">No items found.</div>';
+        return;
+      }
+
+      el.innerHTML = items.map(p => {
+        const dt = p.createdAt ? new Date(p.createdAt).toLocaleString('en-US', { month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+        return `
+          <button type="button" class="queue-item ${state.view === 'result' && p.id === state.selectedId ? 'active' : ''}" onclick="selectItem('${p.id}')">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <strong style="font-size:12.5px;">${escapeHtml(p.title || 'Creation')}</strong>
+              ${statusBadgeHtml(p.status)}
+            </div>
+            <div style="font-size:11px;color:var(--muted);">${escapeHtml(p.aspectRatio || '4:5')} · ${dt} · $${Number(p.costUsd || 0).toFixed(4)}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function openNewStudio() { state.view = 'studio'; renderQueue(); renderWorkspace(); }
+
+    function selectItem(id) {
+      state.view = 'result';
+      state.selectedId = id;
+      const item = state.packs.find(p => p.id === id);
+      const keys = Object.keys(getOutputsObj(item));
+      if (keys.length && !keys.includes(state.activeTab)) state.activeTab = keys[0];
+      renderQueue();
+      renderWorkspace();
+    }
+
+    function toggleProduct(handle) {
+      const arr = state.draft.selectedProductHandles;
+      const idx = arr.indexOf(handle);
+      if (idx >= 0) {
+        if (arr.length > 1) arr.splice(idx, 1);
+      } else {
+        arr.push(handle);
+      }
+      renderWorkspace();
+    }
+
+    function toggleFormat(fmt) {
+      const arr = state.draft.formats;
+      const idx = arr.indexOf(fmt);
+      if (idx >= 0) {
+        if (arr.length > 1) arr.splice(idx, 1);
+      } else {
+        arr.push(fmt);
+        const defRatio = state.info?.formats?.[fmt]?.defaultRatio;
+        if (defRatio) state.draft.aspectRatio = defRatio;
+      }
+      renderWorkspace();
+    }
+
+    function addKeywordFromInput() {
+      const inp = document.getElementById('kwAddInput');
+      const val = String(inp?.value || '').trim();
+      if (!val) return;
+      if (!state.draft.keywords.includes(val)) state.draft.keywords.push(val);
+      inp.value = '';
+      renderWorkspace();
+    }
+
+    async function handleFileUpload(inputEl, target) {
+      const files = Array.from(inputEl.files || []);
+      for (const file of files) {
+        const b64 = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+        const uploaded = await api('/api/uploads', {
+          method: 'POST',
+          body: JSON.stringify({ filename: file.name, mimeType: file.type, dataBase64: b64 })
+        });
+        if (target === 'studio') state.draft.referenceFiles.push(uploaded);
+        else state.pendingChatRefs.push(uploaded);
+      }
+      inputEl.value = '';
+      renderWorkspace();
+    }
+
+    function renderStudioComposer() {
+      const ws = document.getElementById('workspace');
+      const products = state.info?.products || [];
+      const formats = state.info?.formats || {};
+      const ratios = state.info?.aspectRatios || {};
+      const styles = state.info?.styles || {};
+      const d = state.draft;
+
+      const prodHtml = products.map(p => {
+        const isSel = d.selectedProductHandles.includes(p.handle);
+        return `
+          <div class="prod-card ${isSel ? 'selected' : ''}" onclick="toggleProduct('${p.handle}')">
+            ${p.primaryImage ? `<img src="/brand-assets/${p.primaryImage}" alt="${escapeHtml(p.title)}" />` : ''}
+            <div style="min-width:0;">
+              <div style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(p.title)}</div>
+              <div style="font-size:11px;color:var(--muted);">${escapeHtml(p.price || '-')} ${escapeHtml(p.currency || 'USD')}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const selectedDetails = products
+        .filter(p => d.selectedProductHandles.includes(p.handle))
+        .map(p => `<div style="margin-bottom:6px;"><strong>${escapeHtml(p.title)} (${escapeHtml(p.price)} ${escapeHtml(p.currency || '')}):</strong> ${escapeHtml(p.descriptionText)}</div>`)
+        .join('');
+
+      const refThumbs = d.referenceFiles.map((r, i) => `
+        <div class="ref-thumb" onclick="openLightbox('${r.url}', 'Reference ${i + 1}')">
+          <img src="${r.url}" alt="Reference" />
+          <button type="button" class="rm-btn" onclick="event.stopPropagation();state.draft.referenceFiles.splice(${i},1);renderWorkspace();">×</button>
+        </div>
+      `).join('');
+
+      const kwChips = d.keywords.map((kw, i) => `
+        <span class="kw-chip">${escapeHtml(kw)} <button type="button" onclick="state.draft.keywords.splice(${i},1);renderWorkspace();">×</button></span>
+      `).join('');
+
+      ws.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+          <h2 style="margin:0;font-size:17px;">Creative Workspace</h2>
+          <button type="button" class="btn-sm" onclick="state.showProductSpecs=!state.showProductSpecs;renderWorkspace();">
+            ${state.showProductSpecs ? 'Hide Product Specs' : 'Show Product Specs (' + products.length + ')'}
+          </button>
+        </div>
+
+        <p class="section-title">1. Select Product(s)</p>
+        <div class="prod-strip">${prodHtml}</div>
+        ${state.showProductSpecs ? `<div class="lint-box" style="margin-top:8px;background:var(--cream);">${selectedDetails}</div>` : ''}
+
+        <div style="margin-top:16px;">
+          <p class="section-title">2. Format &amp; Size</p>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+            ${Object.entries(formats).map(([k, v]) => `
+              <button type="button" class="chip-btn ${d.formats.includes(k) ? 'active' : ''}" onclick="toggleFormat('${k}')">${escapeHtml(v.label)}</button>
+            `).join('')}
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+            ${Object.entries(ratios).map(([k, v]) => `
+              <button type="button" class="chip-btn btn-sm ${d.aspectRatio === k ? 'active' : ''}" onclick="state.draft.aspectRatio='${k}';renderWorkspace();">${escapeHtml(v.label)}</button>
+            `).join('')}
+            ${d.formats.includes('carousel') ? `
+              <select style="width:auto;padding:5px 12px;font-size:12px;" onchange="state.draft.slideCount=Number(this.value)">
+                ${[3,4,5,6,7].map(n => `<option value="${n}" ${d.slideCount===n?'selected':''}>${n} Slides</option>`).join('')}
+              </select>
+            ` : ''}
+          </div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <p class="section-title">3. Visual Style</p>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            ${Object.entries(styles).map(([k, v]) => `
+              <button type="button" class="chip-btn ${d.stylePreset === k ? 'active' : ''}" onclick="state.draft.stylePreset='${k}';renderWorkspace();">${escapeHtml(v.label)}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div style="margin-top:12px;">
+          <button type="button" class="btn-sm" onclick="state.showKeywordBox=!state.showKeywordBox;renderWorkspace();">
+            ${state.showKeywordBox || d.keywords.length ? 'Keywords (' + d.keywords.length + ')' : '+ Add Optional Keywords'}
+          </button>
+          ${state.showKeywordBox || d.keywords.length ? `
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <input id="kwAddInput" type="text" placeholder="Enter SEO keyword..." onkeydown="if(event.key==='Enter'){event.preventDefault();addKeywordFromInput();}" />
+              <button type="button" class="btn-sm" onclick="addKeywordFromInput()">+</button>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">${kwChips}</div>
+          ` : ''}
+        </div>
+
+        <div class="composer-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong style="font-size:13px;">Chat Instructions</strong>
+            <span style="font-size:11.5px;color:var(--muted);">No fixed template — describe freely</span>
+          </div>
+          <textarea id="compChatInstructions" placeholder="Describe what you want (e.g. '4-slide carousel: slide 1 full photo + title, slide 2 key values, slide 3 details, slide 4 price + CTA button' or 'Warm morning sunlight studio photo')..." oninput="state.draft.chatInstructions=this.value">${escapeHtml(d.chatInstructions)}</textarea>
+
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;">
+            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+              <input id="compFileInput" type="file" accept="image/*" multiple style="display:none;" onchange="handleFileUpload(this, 'studio')" />
+              <button type="button" class="btn-sm" onclick="document.getElementById('compFileInput').click()">+ Reference Image</button>
+              <label style="display:inline-flex;align-items:center;gap:5px;margin:0;font-weight:500;cursor:pointer;">
+                <input type="checkbox" ${d.useProductPhotosAsRef ? 'checked' : ''} onchange="state.draft.useProductPhotosAsRef=this.checked" />
+                Include selected product photo as reference
+              </label>
+            </div>
+          </div>
+
+          ${refThumbs ? `<div class="ref-strip">${refThumbs}</div>` : ''}
+
+          <div class="actions-row" style="margin-top:14px;padding-top:12px;">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+              <select id="compImageMode" style="width:auto;font-size:12px;" onchange="state.draft.imageMode=this.value">
+                <option value="product_only" ${d.imageMode==='product_only'?'selected':''}>Visual: Local Studio ($0)</option>
+                <option value="gemini_image" ${d.imageMode==='gemini_image'?'selected':''}>Visual: Gemini Image (~$0.04)</option>
+              </select>
+              <select id="compImageModel" style="width:auto;font-size:12px;" onchange="state.draft.imageModel=this.value">
+                ${(state.info?.provider?.imageModels || ['gemini-3.1-flash-image']).map(m => `<option value="${m}" ${d.imageModel===m?'selected':''}>${m}</option>`).join('')}
+              </select>
+              <select id="compGenMode" style="width:auto;font-size:12px;" onchange="state.draft.mode=this.value">
+                <option value="offline" ${d.mode==='offline'?'selected':''}>Text: Offline ($0)</option>
+                <option value="auto" ${d.mode==='auto'?'selected':''}>Text: AI API</option>
+              </select>
+              <select id="compLlmModel" style="width:auto;font-size:12px;" onchange="state.draft.llmModel=this.value">
+                ${(state.info?.provider?.textModels || ['gemini-3.5-flash-lite']).map(m => `<option value="${m}" ${d.llmModel===m?'selected':''}>${m}</option>`).join('')}
+              </select>
+            </div>
+            <button type="button" class="btn-primary" onclick="createFromStudio()">Generate ✓</button>
+          </div>
+        </div>
+        <div id="createStatus" class="status-msg"></div>
+      `;
+    }
+
+    function renderLintBox(lint) {
+      if (!lint) return '';
+      const cls = lint.ok ? 'pill-ok' : 'pill-err';
+      const title = lint.ok ? 'Compliance Lint OK ✓' : `${lint.errors.length} Compliance Error(s)`;
+      const errList = (lint.errors || []).map(e => `<div style="color:var(--err);margin-top:4px;">• ${escapeHtml(e.message)}</div>`).join('');
+      const warnList = (lint.warnings || []).map(w => `<div style="color:var(--warn);margin-top:4px;">• ${escapeHtml(w.message)}</div>`).join('');
+      return `<div class="lint-box"><span class="pill ${cls}">${title}</span>${errList}${warnList}</div>`;
+    }
+
+    function renderResultView() {
+      const ws = document.getElementById('workspace');
+      const item = state.packs.find(p => p.id === state.selectedId);
+      if (!item) { renderStudioComposer(); return; }
+
+      const out = getOutputsObj(item);
+      const keys = Object.keys(out);
+      const tab = keys.includes(state.activeTab) ? state.activeTab : (keys[0] || 'visual_post');
+      const formatsMeta = state.info?.formats || {};
+      const media = item.media || {};
+      const tabImages = media.imagesByFormat?.[tab] || [];
+
+      const galleryHtml = tabImages.length
+        ? `<div class="media-grid">
+            ${tabImages.map(im => {
+              const src = `/media/${item.id}/${im.file}?t=${Date.now()}`;
+              const dl = `/media/${item.id}/${im.file}?download=1`;
+              const cap = `${im.label || im.file}${im.width ? ` (${im.width}×${im.height})` : ''}`;
+              return `
+                <div class="media-card">
+                  <img src="${src}" alt="${escapeHtml(cap)}" onclick="openLightbox('${src}', '${escapeHtml(cap)}', '${dl}')" />
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:11.5px;color:var(--muted);">
+                    <span>${escapeHtml(cap)}</span>
+                    <button type="button" class="btn-sm" onclick="openLightbox('${src}', '${escapeHtml(cap)}', '${dl}')">Zoom</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>`
+        : '';
+
+      let editorHtml = '';
+      const cur = out[tab] || {};
+      if (tab === 'visual_post') {
+        editorHtml = `<label>Headline</label><input id="ed-vp-head" type="text" value="${escapeHtml(cur.headline)}" /><label>Caption</label><textarea id="ed-vp-cap">${escapeHtml(cur.caption)}</textarea>`;
+      } else if (tab === 'visual_story') {
+        editorHtml = `<div style="font-size:12px;color:var(--muted);margin-top:8px;">Click any story frame above to zoom or download.</div>`;
+      } else if (tab === 'carousel') {
+        editorHtml = `<label>Carousel Caption</label><textarea id="ed-car-cap">${escapeHtml(cur.caption)}</textarea>`;
+      } else if (tab === 'reel') {
+        const videoHtml = media.reelVideo
+          ? `<div style="margin-bottom:12px;"><video controls style="max-width:260px;" src="/media/${item.id}/${media.reelVideo}?t=${Date.now()}"></video></div>`
+          : `<div class="lint-box">${escapeHtml(media.ffmpegNote || 'Scene frames ready')}</div>`;
+        editorHtml = `<label>Reel Hook</label><input id="ed-reel-hook" type="text" value="${escapeHtml(cur.hook)}" /><label>Reel Caption</label><textarea id="ed-reel-cap" style="min-height:70px;">${escapeHtml(cur.caption)}</textarea><div style="margin-top:12px;">${videoHtml}</div>`;
+      } else if (tab === 'blog_article') {
+        editorHtml = `<label>Blog Title (H1)</label><input id="ed-blog-title" type="text" value="${escapeHtml(cur.title)}" /><label>URL Handle</label><input id="ed-blog-handle" type="text" value="${escapeHtml(cur.handle)}" /><label>Blog HTML</label><textarea id="ed-blog-html" style="min-height:170px;font-family:monospace;font-size:12px;">${escapeHtml(cur.htmlBody)}</textarea><div style="margin-top:8px;"><button type="button" class="btn-sm" onclick="copyText('ed-blog-html')">Copy HTML</button></div>`;
+      } else if (tab === 'email') {
+        editorHtml = `<label>Subject</label><input id="ed-email-sub" type="text" value="${escapeHtml(cur.subject)}" /><label>Email HTML</label><textarea id="ed-email-html" style="min-height:150px;">${escapeHtml(cur.bodyHtml)}</textarea>`;
+      }
+
+      const chatHtml = (item.chatHistory || []).map(m => `
+        <div class="chat-msg ${m.role === 'user' ? 'user' : ''}">
+          <strong>${m.role === 'assistant' ? 'Studio' : 'User'}:</strong> ${escapeHtml(m.text)}
+        </div>
+      `).join('');
+
+      ws.innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <h2 style="margin:0;font-size:16px;">${escapeHtml(item.title || 'Creation')}</h2>
+              ${statusBadgeHtml(item.status)}
+            </div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">
+              Size: ${escapeHtml(item.aspectRatio || '4:5')} · Products: ${(item.selectedProductHandles || []).join(', ') || '-'} · Cost: $${Number(item.costUsd || 0).toFixed(4)}
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            ${item.status === 'archived'
+              ? `<button type="button" class="btn-sm" onclick="restoreItem('${item.id}')">Restore</button>`
+              : `<button type="button" class="btn-sm" onclick="archiveItem('${item.id}')">Reject &amp; Archive</button>`}
+            ${item.exportDir ? `<span class="pill pill-ok">Exported ✓</span>` : ''}
+          </div>
+        </div>
+
+        ${renderLintBox(item.lint)}
+
+        <div class="tabs">
+          ${keys.map(k => `<button type="button" class="tab-btn ${tab === k ? 'active' : ''}" onclick="state.activeTab='${k}';renderWorkspace();">${escapeHtml(formatsMeta[k]?.label || k)}</button>`).join('')}
+        </div>
+
+        ${galleryHtml}
+        ${editorHtml}
+
+        <div class="chat-box" style="margin-top:16px;">
+          <strong style="font-size:12.5px;">Chat Instructions (Refine &amp; Iterate)</strong>
+          <div class="chat-log" style="margin-top:8px;">${chatHtml}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <input id="followUpInput" type="text" style="flex:1;min-width:220px;" placeholder="e.g. 'Make Slide 2 shorter' or 'Generate a warmer background'..." onkeydown="if(event.key==='Enter')sendFollowUp('${item.id}')" />
+            <input id="followUpFile" type="file" accept="image/*" multiple style="display:none;" onchange="handleFileUpload(this, 'chat')" />
+            <button type="button" class="btn-sm" onclick="document.getElementById('followUpFile').click()">+ Photo</button>
+            <label style="display:inline-flex;align-items:center;gap:4px;margin:0;font-size:11.5px;cursor:pointer;">
+              <input id="regenImgChk" type="checkbox" /> New Image (Gemini)
+            </label>
+            <button type="button" class="btn-primary btn-sm" onclick="sendFollowUp('${item.id}')">Send</button>
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" onclick="saveCurrentTab('${item.id}', '${tab}')">Save Manual Edit ($0)</button>
+            <button type="button" onclick="regenCurrentTab('${item.id}', '${tab}')">Regenerate Format</button>
+          </div>
+          <button type="button" class="btn-dark" onclick="approveItem('${item.id}')">Approve &amp; Export ✓</button>
+        </div>
+        <div id="wsStatus" class="status-msg">${item.exportDir ? 'Export directory: ' + escapeHtml(item.exportDir) : ''}</div>
+      `;
+    }
+
+    function renderWorkspace() {
+      if (state.view === 'studio' || !state.selectedId) renderStudioComposer();
+      else renderResultView();
+    }
+
+    async function createFromStudio() {
+      const st = document.getElementById('createStatus');
+      st.textContent = 'Generating...';
+      const d = state.draft;
+      try {
+        const data = await api('/api/packs', {
+          method: 'POST',
+          body: JSON.stringify({
+            chatInstructions: d.chatInstructions,
+            formats: d.formats,
+            aspectRatio: d.aspectRatio,
+            stylePreset: d.stylePreset,
+            slideCount: d.slideCount,
+            keywords: d.keywords,
+            enforceKeywords: d.enforceKeywords,
+            selectedProductHandles: d.selectedProductHandles,
+            referenceFiles: d.referenceFiles.map(r => r.filename),
+            useProductPhotosAsRef: d.useProductPhotosAsRef,
+            imageMode: d.imageMode,
+            imageModel: d.imageModel,
+            llmModel: d.llmModel,
+            mode: d.mode
+          })
+        });
+        state.selectedId = data.pack.id;
+        state.view = 'result';
+        state.activeTab = d.formats[0] || 'visual_post';
+        await refreshAll();
+      } catch (err) {
+        st.textContent = 'Error: ' + err.message;
+      }
+    }
+
+    async function sendFollowUp(id) {
+      const st = document.getElementById('wsStatus');
+      const msg = document.getElementById('followUpInput')?.value || '';
+      const regenImg = Boolean(document.getElementById('regenImgChk')?.checked);
+      const refs = (state.pendingChatRefs || []).map(r => r.filename);
+      st.textContent = 'Updating...';
+      try {
+        await api(`/api/packs/${id}/chat`, {
+          method: 'POST',
+          body: JSON.stringify({
+            message: msg,
+            referenceFiles: refs,
+            regenerateImage: regenImg,
+            llmModel: state.draft.llmModel,
+            imageModel: state.draft.imageModel,
+            mode: state.draft.mode
+          })
+        });
+        state.pendingChatRefs = [];
+        await refreshAll();
+      } catch (err) {
+        st.textContent = 'Error: ' + err.message;
+      }
+    }
+
+    async function saveCurrentTab(id, tab) {
+      let payload = {};
+      if (tab === 'visual_post') payload = { headline: document.getElementById('ed-vp-head').value, caption: document.getElementById('ed-vp-cap').value };
+      else if (tab === 'carousel') payload = { caption: document.getElementById('ed-car-cap').value };
+      else if (tab === 'reel') payload = { hook: document.getElementById('ed-reel-hook').value, caption: document.getElementById('ed-reel-cap').value };
+      else if (tab === 'blog_article') payload = { title: document.getElementById('ed-blog-title').value, handle: document.getElementById('ed-blog-handle').value, htmlBody: document.getElementById('ed-blog-html').value };
+      else if (tab === 'email') payload = { subject: document.getElementById('ed-email-sub').value, bodyHtml: document.getElementById('ed-email-html').value };
+
+      await api(`/api/packs/${id}/channel`, { method: 'PATCH', body: JSON.stringify({ format: tab, data: payload }) });
+      await refreshAll();
+    }
+
+    async function regenCurrentTab(id, tab) {
+      await api(`/api/packs/${id}/regenerate`, {
+        method: 'POST',
+        body: JSON.stringify({ format: tab, llmModel: state.draft.llmModel, mode: state.draft.mode })
+      });
+      await refreshAll();
+    }
+
+    async function approveItem(id) {
+      const st = document.getElementById('wsStatus');
+      try {
+        await api(`/api/packs/${id}/approve`, { method: 'POST', body: JSON.stringify({ operatorName: 'Operator' }) });
+        await refreshAll();
+      } catch (err) {
+        st.textContent = err.message;
+      }
+    }
+
+    async function archiveItem(id) {
+      await api(`/api/packs/${id}/archive`, { method: 'POST', body: JSON.stringify({ reason: 'Unapproved — archived by operator' }) });
+      await refreshAll();
+    }
+
+    async function restoreItem(id) {
+      await api(`/api/packs/${id}/restore`, { method: 'POST', body: '{}' });
+      await refreshAll();
+    }
+
+    async function archiveAllUnapproved() {
+      await api('/api/packs/archive-unapproved', { method: 'POST', body: '{}' });
+      await refreshAll();
+    }
+
+    function copyText(id) {
+      navigator.clipboard.writeText(document.getElementById(id).value).then(() => {
+        document.getElementById('wsStatus').textContent = 'Copied ✓';
+      });
+    }
+
+    refreshAll();
+  </script>
+</body>
+</html>
