@@ -184,21 +184,75 @@
     .lightbox-inner {
       background: var(--card);
       border: 1px solid var(--border);
+      width: min(1160px, 94vw);
       max-width: 94vw;
       max-height: 92vh;
       display: flex;
       flex-direction: column;
       padding: 16px;
       gap: 12px;
+      overflow-y: auto;
+    }
+    .lightbox-stage {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    .lightbox-stage.compare-active {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    @media (max-width: 780px) {
+      .lightbox-stage.compare-active { grid-template-columns: 1fr; }
+    }
+    .lightbox-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: #fafafa;
+      border: 1px solid var(--border);
+      padding: 10px;
+    }
+    .lightbox-pane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
     }
     .lightbox-inner img {
-      max-width: 86vw;
-      max-height: 75vh;
+      width: 100%;
+      max-height: 70vh;
       object-fit: contain;
       background: #F4F4F5;
       border: 1px solid var(--border);
     }
     .lightbox-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .ref-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+    }
+    .ref-strip-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 8px;
+      background: #fff;
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .ref-strip-item img { width: 32px; height: 32px; object-fit: contain; background: #fff; }
   </style>
 </head>
 <body>
@@ -247,12 +301,27 @@
     <div class="lightbox-inner">
       <div class="lightbox-bar">
         <strong id="lbCaption" style="font-size:13px;">Image Preview</strong>
-        <div style="display:flex;gap:8px;align-items:center;">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button type="button" id="lbCompareBtn" class="btn-sm" onclick="toggleLightboxCompare()" style="display:none;">Side-by-Side Packaging</button>
           <a id="lbDownload" href="#" download style="text-decoration:none;"><button type="button" class="btn-primary btn-sm">Download PNG/JPG</button></a>
           <button type="button" class="btn-sm btn-dark" onclick="closeLightbox()">Close (Esc)</button>
         </div>
       </div>
-      <img id="lbImg" src="" alt="Close-up Preview" />
+      <div id="lbStage" class="lightbox-stage">
+        <div id="lbSourcePane" class="lightbox-pane" style="display:none;">
+          <div class="lightbox-pane-head">
+            <span id="lbSourceLabel">Source Packaging</span>
+            <div id="lbSourceTabs" style="display:flex;gap:4px;flex-wrap:wrap;"></div>
+          </div>
+          <img id="lbSourceImg" src="" alt="Source Packaging Reference" />
+        </div>
+        <div class="lightbox-pane" style="padding:0;border:none;background:transparent;">
+          <div id="lbGenHead" class="lightbox-pane-head" style="display:none;padding:0 2px 2px;">
+            <span>Generated Output</span>
+          </div>
+          <img id="lbImg" src="" alt="Close-up Preview" />
+        </div>
+      </div>
     </div>
   </div>
 
@@ -296,11 +365,98 @@
       }
     };
 
-    function openLightbox(src, caption, downloadHref) {
+    let lightboxState = { sources: [], activeSourceIdx: 0, compare: false };
+
+    function getPackSourceAssets(item) {
+      const sources = [];
+      const catalog = state.info?.products || [];
+      for (const handle of item?.selectedProductHandles || []) {
+        const prod = catalog.find(p => p.handle === handle);
+        if (prod?.primaryImage) {
+          sources.push({
+            label: prod.title || handle,
+            src: `/brand-assets/${prod.primaryImage}`
+          });
+        }
+      }
+      for (const ref of item?.referenceFiles || []) {
+        const fname = String(ref || '').split('/').pop();
+        if (fname) {
+          sources.push({
+            label: `Uploaded Ref (${fname})`,
+            src: `/uploads/${fname}`
+          });
+        }
+      }
+      return sources;
+    }
+
+    function renderLightboxCompare() {
+      const hasSources = lightboxState.sources.length > 0;
+      const showCompare = hasSources && lightboxState.compare;
+      const stage = document.getElementById('lbStage');
+      const sourcePane = document.getElementById('lbSourcePane');
+      const genHead = document.getElementById('lbGenHead');
+      const cmpBtn = document.getElementById('lbCompareBtn');
+
+      cmpBtn.style.display = hasSources ? 'inline-flex' : 'none';
+      cmpBtn.textContent = showCompare ? 'Single Preview' : 'Compare Side-by-Side';
+      cmpBtn.classList.toggle('btn-primary', showCompare);
+      stage.classList.toggle('compare-active', showCompare);
+      sourcePane.style.display = showCompare ? 'flex' : 'none';
+      genHead.style.display = showCompare ? 'flex' : 'none';
+
+      if (showCompare) {
+        const active = lightboxState.sources[lightboxState.activeSourceIdx] || lightboxState.sources[0];
+        document.getElementById('lbSourceImg').src = active.src;
+        document.getElementById('lbSourceLabel').textContent = `Source: ${active.label}`;
+        document.getElementById('lbSourceTabs').innerHTML = lightboxState.sources.length > 1
+          ? lightboxState.sources.map((s, idx) => `<button type="button" class="btn-sm ${idx === lightboxState.activeSourceIdx ? 'btn-primary' : ''}" style="padding:2px 6px;font-size:10.5px;" onclick="selectLightboxSource(${idx})">${escapeHtml(s.label)}</button>`).join('')
+          : '';
+      }
+    }
+
+    function selectLightboxSource(idx) {
+      lightboxState.activeSourceIdx = idx;
+      renderLightboxCompare();
+    }
+
+    function toggleLightboxCompare() {
+      lightboxState.compare = !lightboxState.compare;
+      renderLightboxCompare();
+    }
+
+    let currentGalleryEntries = [];
+
+    function openTabImage(idx, compareByDefault = false) {
+      const entry = currentGalleryEntries[idx];
+      if (!entry) return;
+      openLightbox(entry.src, entry.cap, entry.dl, compareByDefault);
+    }
+
+    function compareSource(idx) {
+      const item = state.packs.find(p => p.id === state.selectedId);
+      const sources = getPackSourceAssets(item);
+      const source = sources[idx];
+      if (!source) return;
+      if (currentGalleryEntries.length > 0) {
+        openTabImage(0, true);
+        selectLightboxSource(idx);
+      } else {
+        openLightbox(source.src, source.label, `${source.src}?download=1`, false);
+      }
+    }
+
+    function openLightbox(src, caption, downloadHref, compareByDefault = false) {
+      const item = state.packs.find(p => p.id === state.selectedId);
+      lightboxState.sources = getPackSourceAssets(item);
+      lightboxState.activeSourceIdx = 0;
+      lightboxState.compare = Boolean(compareByDefault && lightboxState.sources.length > 0);
       document.getElementById('lbImg').src = src;
       document.getElementById('lbCaption').textContent = caption || 'Preview';
       const dl = document.getElementById('lbDownload');
       dl.href = downloadHref || (src.includes('?') ? src + '&download=1' : src + '?download=1');
+      renderLightboxCompare();
       document.getElementById('lightbox').classList.add('open');
     }
 
@@ -667,22 +823,39 @@
       const media = item.media || {};
       const tabImages = media.imagesByFormat?.[tab] || [];
 
-      const galleryHtml = tabImages.length
+      const sourceAssets = getPackSourceAssets(item);
+      currentGalleryEntries = tabImages.map(im => ({
+        src: `/media/${item.id}/${im.file}?t=${Date.now()}`,
+        dl: `/media/${item.id}/${im.file}?download=1`,
+        cap: `${im.label || im.file}${im.width ? ` (${im.width}×${im.height})` : ''}`
+      }));
+
+      const sourceStripHtml = sourceAssets.length
+        ? `<div class="ref-strip">
+            <span style="font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;">Source Packaging:</span>
+            ${sourceAssets.map((s, idx) => `
+              <button type="button" class="ref-strip-item" onclick="compareSource(${idx})">
+                <img src="${s.src}" alt="${escapeHtml(s.label)}" />
+                <span>${escapeHtml(s.label)}</span>
+              </button>
+            `).join('')}
+          </div>`
+        : '';
+
+      const galleryHtml = currentGalleryEntries.length
         ? `<div class="media-grid">
-            ${tabImages.map(im => {
-              const src = `/media/${item.id}/${im.file}?t=${Date.now()}`;
-              const dl = `/media/${item.id}/${im.file}?download=1`;
-              const cap = `${im.label || im.file}${im.width ? ` (${im.width}×${im.height})` : ''}`;
-              return `
+            ${currentGalleryEntries.map((entry, idx) => `
                 <div class="media-card">
-                  <img src="${src}" alt="${escapeHtml(cap)}" onclick="openLightbox('${src}', '${escapeHtml(cap)}', '${dl}')" />
-                  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:11.5px;color:var(--muted);">
-                    <span>${escapeHtml(cap)}</span>
-                    <button type="button" class="btn-sm" onclick="openLightbox('${src}', '${escapeHtml(cap)}', '${dl}')">Zoom</button>
+                  <img src="${entry.src}" alt="${escapeHtml(entry.cap)}" onclick="openTabImage(${idx}, ${sourceAssets.length > 0})" />
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:8px;font-size:11.5px;color:var(--muted);">
+                    <span>${escapeHtml(entry.cap)}</span>
+                    <div style="display:flex;gap:4px;">
+                      ${sourceAssets.length ? `<button type="button" class="btn-sm" onclick="openTabImage(${idx}, true)">Compare</button>` : ''}
+                      <button type="button" class="btn-sm" onclick="openTabImage(${idx}, false)">Zoom</button>
+                    </div>
                   </div>
                 </div>
-              `;
-            }).join('')}
+              `).join('')}
           </div>`
         : '';
 
@@ -736,6 +909,7 @@
           ${keys.map(k => `<button type="button" class="tab-btn ${tab === k ? 'active' : ''}" onclick="state.activeTab='${k}';renderWorkspace();">${escapeHtml(formatsMeta[k]?.label || k)}</button>`).join('')}
         </div>
 
+        ${sourceStripHtml}
         ${galleryHtml}
         ${editorHtml}
 

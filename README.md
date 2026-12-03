@@ -7,7 +7,7 @@ Instead of paying `$120–$300+/mo` for rigid SaaS subscriptions or forcing ever
 - **Pay-Per-Use Multi-Reference Image Generation:** Optional **Gemini Image** (`gemini-3.1-flash-image` / Nano Banana) support that preserves exact product packaging across uploaded moodboards and reference shots (`~$0.039/image`).
 - **Hard Monthly Budget Guard:** Blocks any paid LLM or image request once `MAX_MONTHLY_USD` is reached.
 - **Brand Brain & Catalog Grounding:** Reads your entire brand identity, visual design system, forbidden compliance terms, shipping/business facts, and product/bundle catalog from `brand/`.
-- **Single-Operator Workspace:** Conversational prompt + follow-up refinement chat, multi-format selector (`Instagram Post`, `Story`, `Carousel`, `Motion Reel MP4`, `Blog`, `Email`), click-to-zoom Close-Up Lightbox, Compliance Lint gate, and History/Archive queue.
+- **Single-Operator Workspace:** Conversational prompt + follow-up refinement chat, multi-format selector (`Instagram Post`, `Story`, `Carousel`, `Motion Reel MP4`, `Blog`, `Email`), **Side-by-Side Source Packaging Comparison Lightbox** to spot subtle label/pack-size drift before export, Compliance Lint gate, and History/Archive queue.
 
 ---
 

@@ -137,6 +137,12 @@ test('E2E studio flow: brand API, format/size/style generation, download, archiv
     const pngBytes = new Uint8Array(await dlRes.arrayBuffer());
     assert.deepEqual(Array.from(pngBytes.slice(0, 4)), [0x89, 0x50, 0x4e, 0x47]);
 
+    const uiHtml = await (await fetch(`${baseUrl}/`)).text();
+    assert.ok(uiHtml.includes('Side-by-Side Packaging'));
+    assert.ok(uiHtml.includes('getPackSourceAssets'));
+    const assetRes = await fetch(`${baseUrl}/brand-assets/${stateData.products[0].primaryImage}`);
+    assert.equal(assetRes.status, 200);
+
     await fetch(`${baseUrl}/api/packs/${pack.id}/archive`, { method: 'POST', body: '{}' });
     assert.equal((await (await fetch(`${baseUrl}/api/packs?status=archived`)).json()).packs.length, 1);
 
