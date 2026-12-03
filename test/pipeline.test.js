@@ -3,7 +3,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
+
+const execFileAsync = promisify(execFile);
 
 import { runComplianceLint } from '../src/compliance.js';
 import { CostGuard, estimateLlmCostUsd } from '../src/cost-guard.js';
@@ -147,5 +151,73 @@ test('E2E studio flow: brand API, format/size/style generation, download, archiv
   } finally {
     await new Promise(resolve => server.close(resolve));
     await fs.rm(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('Agent CLI skill runner executes info, generate, and bespoke render subcommands', async () => {
+  const cliPath = path.join(PROJECT_ROOT, 'scripts', 'studio-cli.mjs');
+  const tmpOut = await fs.mkdtemp(path.join(os.tmpdir(), 'ai-brand-studio-cli-'));
+
+  try {
+    const infoRes = await execFileAsync('node', [cliPath, 'info']);
+    const infoJson = JSON.parse(infoRes.stdout);
+    assert.equal(infoJson.brandName, 'Lumen Botanicals');
+    assert.equal(infoJson.products.length, 3);
+
+    const genDir = path.join(tmpOut, 'gen-run');
+    const genRes = await execFileAsync('node', [
+      cliPath,
+      'generate',
+      '--prompt',
+      'Gentle barrier care post',
+      '--formats',
+      'visual_post,carousel',
+      '--slides',
+      '3',
+      '--aspect',
+      '4:5',
+      '--products',
+      'calm-moisture-drops',
+      '--out',
+      genDir
+    ]);
+    const genJson = JSON.parse(genRes.stdout);
+    assert.equal(genJson.ok, true);
+    assert.equal(genJson.files.length, 4);
+    const creationSaved = JSON.parse(await fs.readFile(path.join(genDir, 'creation.json'), 'utf8'));
+    assert.equal(creationSaved.compliance.ok, true);
+
+    const payloadPath = path.join(tmpOut, 'agent-payload.json');
+    await fs.writeFile(
+      payloadPath,
+      JSON.stringify({
+        aspectRatio: '1:1',
+        outputs: {
+          visual_post: {
+            badge: 'AGENT TEST',
+            headline: 'Bespoke agent layout',
+            subline: 'Rendered locally at zero cost',
+            caption: 'Fresh minimal routine'
+          }
+        }
+      }),
+      'utf8'
+    );
+    const renderDir = path.join(tmpOut, 'render-run');
+    const renderRes = await execFileAsync('node', [
+      cliPath,
+      'render',
+      '--input',
+      payloadPath,
+      '--products',
+      'calm-moisture-drops',
+      '--out',
+      renderDir
+    ]);
+    const renderJson = JSON.parse(renderRes.stdout);
+    assert.equal(renderJson.ok, true);
+    assert.ok(renderJson.files.some(f => f.endsWith('post-1x1.png')));
+  } finally {
+    await fs.rm(tmpOut, { recursive: true, force: true });
   }
 });

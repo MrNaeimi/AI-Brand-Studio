@@ -7,6 +7,7 @@
   "description": "Dockerized, budget-capped AI brand content & visual studio with multi-reference image generation, dynamic flexbox rendering, compliance guardrails, and an operator audit UI.",
   "scripts": {
     "start": "node src/server.js",
+    "cli": "node scripts/studio-cli.mjs",
     "test": "node --test test/*.test.js",
     "import:shopify": "node scripts/import-shopify.mjs"
   },
